@@ -1,6 +1,6 @@
 // 群雄割據 삼국지 - Service Worker
 // HTML은 network-first (항상 최신 버전), 정적 자원은 cache-first
-const CACHE = 'samguk-v2.28';
+const CACHE = 'samguk-v2.28-5001';
 const ASSETS = [
   './manifest.json',
   './icon-192.png',
@@ -11,7 +11,7 @@ const ASSETS = [
 // 설치: 정적 자원만 캐시 (HTML은 캐시하지 않음)
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())
   );
 });
 
@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('samguk-v') && k !== CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
